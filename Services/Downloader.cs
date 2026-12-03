@@ -414,15 +414,15 @@ public class Downloader
 
         var outputBuilder = new StringBuilder();
         processor
-            .NotifyOnOutput(line => outputBuilder.AppendLine(line))
-            .NotifyOnProgress(pct => progress.Report(new DownloadState
+            .NotifyOnStandardError(line => outputBuilder.AppendLine(line))
+            .NotifyOnPercentageProgress(pct => progress.Report(new DownloadState
             {
                 Status = DownloadStatus.Downloading,
                 ProgressPercent = pct,
                 Message = $"Downloading... {pct:F0}%"
             }), duration);
 
-        var success = await processor.ProcessAsynchronously(false);
+        var success = (await processor.ProcessAsynchronously(false)).Success;
 
         File.Delete(mpdPath);
 
